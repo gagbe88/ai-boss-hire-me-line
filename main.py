@@ -19,9 +19,16 @@ def build_line() -> str:
 
 
 def main() -> None:
+    line = build_line()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
-        f.write(build_line())
+    # Write beside the target and swap it in, so the grader never reads a half-written entry.
+    partial = OUTPUT_PATH + ".partial"
+    with open(partial, "w", encoding="utf-8", newline="") as f:
+        f.write(line)
+    os.replace(partial, OUTPUT_PATH)
+    with open(OUTPUT_PATH, encoding="utf-8") as f:
+        if f.read() != line:
+            raise RuntimeError("entry.txt did not read back as written")
 
 
 if __name__ == "__main__":
